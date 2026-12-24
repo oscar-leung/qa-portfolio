@@ -3,7 +3,6 @@ Test Suite: Inventory / Product listing — saucedemo.com
 Tests sorting, add-to-cart, and cart badge count.
 """
 
-import pytest
 from pages.inventory_page import InventoryPage
 
 
@@ -20,6 +19,7 @@ class TestInventory:
         inv = InventoryPage(logged_in_driver)
         inv.sort_by("az")
         names = inv.get_item_names()
+        assert len(names) == 6, f"Expected 6 products, got {len(names)}"
         assert names == sorted(names), "Products should be sorted A→Z"
 
     def test_sort_by_name_za(self, logged_in_driver):
@@ -27,6 +27,7 @@ class TestInventory:
         inv = InventoryPage(logged_in_driver)
         inv.sort_by("za")
         names = inv.get_item_names()
+        assert len(names) == 6, f"Expected 6 products, got {len(names)}"
         assert names == sorted(names, reverse=True), "Products should be sorted Z→A"
 
     def test_sort_by_price_low_to_high(self, logged_in_driver):
@@ -34,6 +35,7 @@ class TestInventory:
         inv = InventoryPage(logged_in_driver)
         inv.sort_by("lohi")
         prices = inv.get_item_prices()
+        assert len(prices) == 6, f"Expected 6 prices, got {len(prices)}"
         assert prices == sorted(prices), "Prices should be sorted low → high"
 
     def test_sort_by_price_high_to_low(self, logged_in_driver):
@@ -41,20 +43,15 @@ class TestInventory:
         inv = InventoryPage(logged_in_driver)
         inv.sort_by("hilo")
         prices = inv.get_item_prices()
+        assert len(prices) == 6, f"Expected 6 prices, got {len(prices)}"
         assert prices == sorted(prices, reverse=True), "Prices should be sorted high → low"
 
     def test_add_single_item_button_changes_to_remove(self, logged_in_driver):
         """After adding an item, its button changes to 'Remove'."""
-        from selenium.webdriver.common.by import By
         inv = InventoryPage(logged_in_driver)
         inv.add_item_to_cart("Sauce Labs Backpack")
-        # Button text should change to "Remove" after adding
-        items = logged_in_driver.find_elements(By.CLASS_NAME, "inventory_item")
-        for item in items:
-            if item.find_element(By.CLASS_NAME, "inventory_item_name").text == "Sauce Labs Backpack":
-                btn = item.find_element(By.XPATH, ".//button[contains(@class,'btn_inventory')]")
-                assert btn.text == "Remove", f"Expected 'Remove' button, got: '{btn.text}'"
-                return
+        text = inv.get_item_button_text("Sauce Labs Backpack")
+        assert text == "Remove", f"Expected 'Remove' button, got: '{text}'"
 
     def test_add_multiple_items_updates_cart_badge(self, logged_in_driver):
         """Adding two items shows badge count of 2."""
