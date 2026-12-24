@@ -51,5 +51,5 @@ cd playwright && npm ci && npx playwright install --with-deps chromium && npx pl
 
 ## About
 
-**Oscar Leung**, QA / SDET, 5+ years. Selenium, Playwright, pytest, CI/CD, and
+**Oscar Leung**, QA / SDET. Selenium, Playwright, pytest, CI/CD, and
 LLM output evaluation. Davis, CA. Open to remote roles in the US.
