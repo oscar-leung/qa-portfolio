@@ -14,7 +14,7 @@ Part of [oscar-leung/qa-portfolio](../README.md); the sibling Selenium + pytest 
 - **A documented UI defect** — `problem_user` renders a duplicate broken image for every product; captured as an expected-failure test via `test.fail()` rather than skipped or silently ignored
 - **API** — GET/POST/PUT/DELETE against a REST API, including a 404 case
 
-26 tests total across 4 Playwright projects (`setup`, `login`, `authenticated`, `api`), plus a `firefox` project configured for cross-browser coverage on demand.
+19 tests across 4 Playwright projects (`setup`, `login`, `authenticated`, `api`), plus a `firefox` project that re-runs the 7 authenticated tests for cross-browser coverage on demand (26 in total).
 
 ## Why it's structured this way
 
