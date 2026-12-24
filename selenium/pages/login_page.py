@@ -1,6 +1,7 @@
 """Login page POM for saucedemo.com."""
 
 from selenium.webdriver.common.by import By
+from selenium.webdriver.support import expected_conditions as EC
 from .base_page import BasePage
 
 
@@ -18,6 +19,11 @@ class LoginPage(BasePage):
         self.type_text(*self.USERNAME_INPUT, username)
         self.type_text(*self.PASSWORD_INPUT, password)
         self.click(*self.LOGIN_BUTTON)
+
+    def wait_until_loaded(self):
+        """Block until the login form is usable."""
+        self.wait.until(EC.element_to_be_clickable(self.LOGIN_BUTTON))
+        return self
 
     def get_error_message(self) -> str:
         return self.get_text(*self.ERROR_MESSAGE)

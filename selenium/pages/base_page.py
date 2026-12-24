@@ -3,7 +3,6 @@
 import os
 
 from selenium.common.exceptions import TimeoutException
-from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
@@ -121,7 +120,7 @@ class BasePage:
                 EC.visibility_of_element_located((by, value))
             )
             return True
-        except Exception:
+        except TimeoutException:
             return False
 
     @property

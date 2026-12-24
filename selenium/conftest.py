@@ -67,6 +67,7 @@ def driver(request):
         opts.add_argument("--disable-dev-shm-usage")
 
     d = webdriver.Chrome(options=opts)
+    request.node._driver = d
     d.execute_cdp_cmd(
         "Page.addScriptToEvaluateOnNewDocument",
         {"source": "Object.defineProperty(navigator,'webdriver',{get:()=>undefined})"},
@@ -100,16 +101,18 @@ def logged_in_driver(driver):
 def pytest_runtest_makereport(item, call):
     """On failure, dump what the browser was actually looking at.
 
-    These four checkout tests pass 100% locally and fail only on CI, so
-    guessing at the cause from a bare TimeoutException has not converged.
-    Capture the URL, a screenshot, and the page source so the CI artifact
-    shows the real state instead of another stack trace.
+    A bare TimeoutException does not say why a test failed only on CI.
+    Capture the URL, a screenshot, and the page source, for failures in the
+    login fixture as well as in the test body, so the CI artifact shows the
+    real state instead of another stack trace. See case study 01.
     """
     outcome = yield
     report = outcome.get_result()
-    if report.when != "call" or not report.failed:
+    if report.when == "teardown" or not report.failed:
         return
-    driver = item.funcargs.get("logged_in_driver") or item.funcargs.get("driver")
+    # Read from the node, not item.funcargs: when logged_in_driver fails during
+    # setup, funcargs has no driver yet and the failure would go uncaptured.
+    driver = getattr(item, "_driver", None)
     if driver is None:
         return
     out = pathlib.Path("failure-artifacts")

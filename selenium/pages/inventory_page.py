@@ -1,6 +1,7 @@
 """Inventory (products) page POM for saucedemo.com."""
 
 from selenium.webdriver.common.by import By
+from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import Select
 from .base_page import BasePage
 
@@ -10,6 +11,7 @@ class InventoryPage(BasePage):
     INVENTORY_ITEMS     = (By.CLASS_NAME, "inventory_item")
     ITEM_NAMES          = (By.CLASS_NAME, "inventory_item_name")
     ITEM_PRICES         = (By.CLASS_NAME, "inventory_item_price")
+    ITEM_BUTTON         = (By.CSS_SELECTOR, "button.btn_inventory")
     SORT_DROPDOWN       = (By.CLASS_NAME, "product_sort_container")
     CART_BADGE          = (By.CLASS_NAME, "shopping_cart_badge")
     CART_ICON           = (By.CLASS_NAME, "shopping_cart_link")
@@ -54,6 +56,13 @@ class InventoryPage(BasePage):
             (By.CSS_SELECTOR, f"[data-test='remove-{slug}']"),
         )
 
+    def get_item_button_text(self, item_name: str) -> str:
+        """Text of the button on the named product's card."""
+        for item in self.driver.find_elements(*self.INVENTORY_ITEMS):
+            if item.find_element(*self.ITEM_NAMES).text == item_name:
+                return item.find_element(*self.ITEM_BUTTON).text
+        raise AssertionError(f"No product named {item_name!r} on the inventory page")
+
     def get_cart_count(self) -> int:
         if not self.is_visible(*self.CART_BADGE):
             return 0
@@ -68,9 +77,7 @@ class InventoryPage(BasePage):
         self.click_until(self.CART_ICON, (By.ID, "cart_contents_container"))
 
     def logout(self):
-        import time
         self.click(*self.BURGER_MENU)
-        time.sleep(0.5)  # Wait for sidebar animation
-        # JS click bypasses headless animation timing issue
-        logout_el = self.find(*self.LOGOUT_LINK)
+        logout_el = self.wait.until(EC.element_to_be_clickable(self.LOGOUT_LINK))
+        # The link is still sliding in, so a native click can miss it.
         self.driver.execute_script("arguments[0].click();", logout_el)

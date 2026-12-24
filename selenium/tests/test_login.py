@@ -3,7 +3,8 @@ Test Suite: Login functionality — saucedemo.com
 Tests positive login, negative login, and locked-out user flows.
 """
 
-import pytest
+from pages.base_page import BasePage
+from pages.inventory_page import InventoryPage
 from pages.login_page import LoginPage
 
 
@@ -14,6 +15,7 @@ class TestLogin:
         lp = LoginPage(driver)
         lp.open()
         lp.login("standard_user", "secret_sauce")
+        InventoryPage(driver).wait_until_loaded()
         assert "inventory" in driver.current_url, \
             f"Expected inventory URL, got: {driver.current_url}"
 
@@ -51,14 +53,14 @@ class TestLogin:
 
     def test_logout_returns_to_login(self, logged_in_driver):
         """Logged-in user can log out and return to login page."""
-        from pages.inventory_page import InventoryPage
-        from selenium.webdriver.support import expected_conditions as EC
-        from selenium.webdriver.support.ui import WebDriverWait
-        inv = InventoryPage(logged_in_driver)
-        inv.logout()
-        # Wait until URL no longer contains inventory
-        WebDriverWait(logged_in_driver, 8).until(
-            lambda d: "inventory" not in d.current_url
-        )
+        InventoryPage(logged_in_driver).logout()
+        LoginPage(logged_in_driver).wait_until_loaded()
         assert "inventory" not in logged_in_driver.current_url, \
             f"Should not be on inventory page after logout, got: {logged_in_driver.current_url}"
+
+    def test_inventory_requires_login(self, driver):
+        """Opening the inventory URL while logged out lands on the login page."""
+        lp = LoginPage(driver)
+        BasePage(driver).open("/inventory.html")
+        assert "You can only access '/inventory.html' when you are logged in" \
+            in lp.get_error_message()

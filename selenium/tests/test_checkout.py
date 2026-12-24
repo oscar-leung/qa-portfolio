@@ -32,8 +32,14 @@ class TestCheckout:
         msg = checkout.get_success_message()
         assert "Thank you" in msg, f"Expected Thank you message, got: {msg}"
 
-    def test_checkout_empty_first_name_shows_error(self, logged_in_driver):
-        """Missing first name in checkout shows validation error."""
+    @pytest.mark.parametrize("first, last, zip_code, missing", [
+        ("", "Leung", "95050", "First Name"),
+        ("Oscar", "", "95050", "Last Name"),
+        ("Oscar", "Leung", "", "Postal Code"),
+    ], ids=["first_name", "last_name", "postal_code"])
+    def test_checkout_missing_field_shows_error(
+            self, logged_in_driver, first, last, zip_code, missing):
+        """Each required checkout field shows its own validation error."""
         inv = InventoryPage(logged_in_driver)
         inv.add_item_to_cart("Sauce Labs Backpack")
         inv.go_to_cart()
@@ -42,10 +48,10 @@ class TestCheckout:
         cart.go_to_checkout()
 
         checkout = CheckoutPage(logged_in_driver)
-        checkout.fill_info("", "Leung", "95050")
+        checkout.fill_info(first, last, zip_code)
         checkout.continue_checkout()
 
-        assert checkout.is_error_shown(), "Error should appear when first name is missing"
+        assert checkout.get_error_message() == f"Error: {missing} is required"
 
     def test_cart_item_persists_after_page_reload(self, logged_in_driver):
         """Items added to cart persist after navigating away and back."""
@@ -57,12 +63,14 @@ class TestCheckout:
         inv.go_to_cart()
 
         cart = CartPage(logged_in_driver)
-        assert cart.get_cart_item_count() == 1, "Item should persist in cart after navigation"
+        assert cart.get_cart_item_names() == ["Sauce Labs Fleece Jacket"], \
+            "Item should persist in cart after navigation"
 
     def test_cart_empty_after_successful_purchase(self, logged_in_driver):
         """Cart is empty after completing a purchase."""
         inv = InventoryPage(logged_in_driver)
         inv.add_item_to_cart("Sauce Labs Onesie")
+        assert inv.get_cart_count() == 1, "Cart should hold one item before purchase"
         inv.go_to_cart()
 
         cart = CartPage(logged_in_driver)
