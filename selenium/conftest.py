@@ -89,11 +89,25 @@ def logged_in_driver(driver):
     lp = LoginPage(driver)
     lp.open()
     lp.login("standard_user", "secret_sauce")
-    # login() only clicks; it does not wait for the redirect. Hand back a
-    # driver that is actually on a rendered inventory page, so tests do not
-    # race the navigation on a cold/slow runner.
+    # login() settles on either the inventory page or an error banner. Make
+    # sure it was the inventory page before handing the driver to a test.
     InventoryPage(driver).wait_until_loaded()
     yield driver
+
+
+def _driver_for(item):
+    """The test's WebDriver, including when a fixture built on it failed."""
+    for name in ("logged_in_driver", "driver"):
+        if name in item.funcargs:
+            return item.funcargs[name]
+    # logged_in_driver raised during setup, so it never reached funcargs,
+    # but the browser it was driving is still open. Ask for the cached one.
+    if "driver" in item.fixturenames:
+        try:
+            return item._request.getfixturevalue("driver")
+        except Exception:
+            return None  # the browser itself never started
+    return None
 
 
 @pytest.hookimpl(hookwrapper=True, tryfirst=True)
@@ -107,9 +121,11 @@ def pytest_runtest_makereport(item, call):
     """
     outcome = yield
     report = outcome.get_result()
-    if report.when != "call" or not report.failed:
+    # "setup" too: logged_in_driver logs in during setup, and a login that
+    # fails there is exactly the kind of failure that needs a screenshot.
+    if report.when not in ("setup", "call") or not report.failed:
         return
-    driver = item.funcargs.get("logged_in_driver") or item.funcargs.get("driver")
+    driver = _driver_for(item)
     if driver is None:
         return
     out = pathlib.Path("failure-artifacts")
