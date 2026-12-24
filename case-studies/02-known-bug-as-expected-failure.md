@@ -22,10 +22,16 @@ and is wrapped in `test.fail(true, reason)`. Today it fails as expected and the
 report says why. The day SauceDemo fixes the seeded bug, the suite goes red and
 someone has to look, which is exactly the point.
 
+One trap: `test.fail()` treats *any* failure as the expected one. Declared at
+the top of the test, it would also swallow a broken login or an empty grid and
+the report would still say "failed as expected". So the test first asserts its
+preconditions (on the inventory page, six images rendered) and only then calls
+`test.fail()`, immediately before the assertion that describes the defect.
+
 ## Why it runs in the `login` project
 
 The `authenticated` project reuses a saved `standard_user` session via
-`storageState` so that thirty tests do not each log in through the UI. This
+`storageState` so that those tests do not each log in through the UI. This
 test needs a different user, so it lives in the unauthenticated project and
 logs in itself. Auth reuse and "login is still tested" are not in tension when
 the projects are split this way.
