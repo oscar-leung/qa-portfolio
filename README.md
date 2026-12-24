@@ -18,8 +18,8 @@
 
 | Suite | Stack | Targets | Tests | Docs |
 |---|---|---|---|---|
-| [`selenium/`](selenium/) | Python 3.11, Selenium 4, pytest 8, Page Object Model | [saucedemo.com](https://www.saucedemo.com) | 17 (login, inventory, cart, checkout) | [selenium/README.md](selenium/README.md) |
-| [`playwright/`](playwright/) | TypeScript, Playwright, Page Object Model, storageState auth reuse | saucedemo.com + [jsonplaceholder](https://jsonplaceholder.typicode.com) | 19 in CI across 4 projects (login, authenticated, api, setup); 26 with the optional firefox project | [playwright/README.md](playwright/README.md) |
+| [`selenium/`](selenium/) | Python 3.11, Selenium 4, pytest 9, Page Object Model | [saucedemo.com](https://www.saucedemo.com) | 20 (login, inventory, cart, checkout) | [selenium/README.md](selenium/README.md) |
+| [`playwright/`](playwright/) | TypeScript, Playwright, Page Object Model, storageState auth reuse | saucedemo.com + [jsonplaceholder](https://jsonplaceholder.typicode.com) | 26 in CI across 4 projects (login, authenticated, api, setup); 37 with the optional firefox project | [playwright/README.md](playwright/README.md) |
 
 Same application, two stacks on purpose. The Selenium suite is the architecture
 I used in production at Maxar, the State of Illinois, and Location Labs/Avast.
@@ -37,7 +37,7 @@ Things that went wrong and what fixing them taught. Each one links to the code.
 
 - **CI** (`.github/workflows/ci.yml`): both suites on every push and pull request, Chromium only, reports as build artifacts.
 - **Nightly** (`.github/workflows/nightly.yml`): both suites at 06:00 UTC, then the two HTML reports and an index page are published to GitHub Pages. A red night publishes a red report; a stale green one would be worse.
-- The system under test is a live third-party site, so CI runs use one retry and a longer Selenium timeout. Neither is used locally, and neither is what makes the suites pass.
+- The system under test is a live third-party site, so CI allows retries (one for Selenium, up to two for Playwright) and a longer Selenium timeout. None of these is used locally, and none is what makes the suites pass.
 
 ## Run locally
 
@@ -46,7 +46,7 @@ Things that went wrong and what fixing them taught. Each one links to the code.
 cd selenium && pip install -r requirements.txt && pytest            # add --headless for CI mode
 
 # Playwright + TypeScript
-cd playwright && npm ci && npx playwright install --with-deps chromium && npx playwright test
+cd playwright && npm ci && npx playwright install --with-deps chromium && npm test
 ```
 
 ## About
