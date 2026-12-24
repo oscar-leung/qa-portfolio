@@ -8,13 +8,13 @@ Part of [oscar-leung/qa-portfolio](../README.md); the sibling Selenium + pytest 
 
 ## What's covered
 
-- **Login** — valid credentials, locked-out user, wrong password, empty-field validation
+- **Login** — valid credentials, locked-out user, wrong password, empty-field validation, logged-out access to a protected page
 - **Inventory** — sorting (price and name), add-to-cart, cart badge state
-- **Cart & checkout** — item removal, form validation, full happy-path purchase
+- **Cart & checkout** — item removal, form validation, order total, full happy-path purchase
 - **A documented UI defect** — `problem_user` renders a duplicate broken image for every product; captured as an expected-failure test via `test.fail()` rather than skipped or silently ignored
-- **API** — GET/POST/PUT/DELETE against a REST API, including a 404 case
+- **API** — GET/POST/PUT/DELETE against a REST API, including filtering and a 404 case
 
-26 tests total across 4 Playwright projects (`setup`, `login`, `authenticated`, `api`), plus a `firefox` project configured for cross-browser coverage on demand.
+26 tests across 4 Playwright projects (`setup`, `login`, `authenticated`, `api`), plus an on-demand `firefox` project that repeats the 11 `authenticated` tests.
 
 ## Why it's structured this way
 
@@ -27,9 +27,9 @@ Full reasoning behind these decisions — and the interview questions they map t
 ## Running it locally
 
 ```bash
-npm install
-npx playwright install --with-deps chromium   # add "firefox" too if you want that project
-npx playwright test
+npm ci
+npx playwright install --with-deps chromium
+npm test                                       # the four Chromium/API projects, same as CI
 npx playwright show-report                     # view the HTML report
 ```
 
@@ -37,6 +37,12 @@ Run a single project:
 
 ```bash
 npx playwright test --project=login
+```
+
+Firefox needs its own browser; a bare `npx playwright test` includes it and fails without it:
+
+```bash
+npx playwright install firefox && npm run test:firefox
 ```
 
 ## CI
