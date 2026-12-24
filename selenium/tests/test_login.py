@@ -3,7 +3,6 @@ Test Suite: Login functionality — saucedemo.com
 Tests positive login, negative login, and locked-out user flows.
 """
 
-import pytest
 from pages.login_page import LoginPage
 
 
@@ -52,7 +51,6 @@ class TestLogin:
     def test_logout_returns_to_login(self, logged_in_driver):
         """Logged-in user can log out and return to login page."""
         from pages.inventory_page import InventoryPage
-        from selenium.webdriver.support import expected_conditions as EC
         from selenium.webdriver.support.ui import WebDriverWait
         inv = InventoryPage(logged_in_driver)
         inv.logout()

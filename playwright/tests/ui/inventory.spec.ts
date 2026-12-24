@@ -5,7 +5,10 @@ import { InventoryPage } from '../../pages/InventoryPage';
 // saved by auth.setup.ts - no login step needed in the test body itself.
 test.describe('Inventory', () => {
   test.beforeEach(async ({ page }) => {
-    await new InventoryPage(page).goto();
+    const inventory = new InventoryPage(page);
+    await inventory.goto();
+    // Guards the sort tests: an empty list is trivially "sorted".
+    await expect(inventory.items).toHaveCount(6);
   });
 
   test('sorting by price low-to-high orders items correctly', async ({ page }) => {

@@ -45,9 +45,8 @@ class CheckoutPage(BasePage):
     FINISH_BTN   = (By.ID, "finish")
     SUCCESS_MSG  = (By.CLASS_NAME, "complete-header")
     ERROR_MSG    = (By.CSS_SELECTOR, "[data-test='error']")
-    # Either outcome of submitting step one, in ONE lookup. Two separate
-    # find_elements calls would each burn the driver's implicit wait when
-    # absent, blowing the explicit timeout before the page could settle.
+    # Either outcome of submitting step one, in one lookup, so a single
+    # explicit wait covers both the success and the validation-error path.
     STEP_ONE_SETTLED = (By.CSS_SELECTOR, "#finish, [data-test='error']")
 
     def fill_info(self, first: str, last: str, zip_code: str):

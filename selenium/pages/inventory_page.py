@@ -54,6 +54,11 @@ class InventoryPage(BasePage):
             (By.CSS_SELECTOR, f"[data-test='remove-{slug}']"),
         )
 
+    def get_item_button_text(self, item_name: str) -> str:
+        """Label on a product's cart button: 'Add to cart' or 'Remove'."""
+        slug = self._slug(item_name)
+        return self.get_text(By.CSS_SELECTOR, f"button[data-test$='-{slug}']")
+
     def get_cart_count(self) -> int:
         if not self.is_visible(*self.CART_BADGE):
             return 0

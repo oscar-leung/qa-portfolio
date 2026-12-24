@@ -6,7 +6,7 @@ Read this end to end once, then skim it again the morning of an interview. Every
 
 ## 1. The 30-second pitch (memorize this)
 
-> "I built a Playwright/TypeScript test suite against Sauce Demo, a site built for automation practice — login, inventory, cart, and checkout flows, plus an API test suite against a REST API. It uses the Page Object Model, reuses login sessions across tests instead of logging in every time, and runs in GitHub Actions on every push. It's 26 tests across four test projects, and I also documented a real UI bug I found rather than just writing happy-path tests."
+> "I built a Playwright/TypeScript test suite against Sauce Demo, a site built for automation practice — login, inventory, cart, and checkout flows, plus an API test suite against a REST API. It uses the Page Object Model, reuses login sessions across tests instead of logging in every time, and runs in GitHub Actions on every push. It's 19 tests across four test projects (26 with the optional Firefox project), and I also documented a real UI bug I found rather than just writing happy-path tests."
 
 That's it. Everything below is ammunition for follow-up questions.
 

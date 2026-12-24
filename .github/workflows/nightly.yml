@@ -52,6 +52,13 @@ jobs:
           name: selenium-report
           path: selenium/report.html
           retention-days: 30
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: selenium-failure-artifacts
+          path: selenium/failure-artifacts/
+          if-no-files-found: ignore
+          retention-days: 7
 
   playwright:
     name: Playwright + TypeScript
@@ -85,7 +92,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy_retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -111,4 +118,16 @@ jobs:
         with:
           path: site
       - id: deploy
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      # deploy-pages looks the artifact up by listing this run's artifacts,
+      # and that list can lag the upload by a moment. When it does, the step
+      # fails with 'No artifacts named "github-pages" were found' even though
+      # the upload succeeded and both suites passed. Wait and try once more
+      # so a listing race does not turn the Nightly badge red.
+      - name: Wait before retrying the deploy
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+      - id: deploy_retry
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4

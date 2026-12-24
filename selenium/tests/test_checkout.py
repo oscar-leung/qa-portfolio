@@ -3,7 +3,6 @@ Test Suite: Checkout flow — saucedemo.com
 Tests end-to-end purchase flow and input validation.
 """
 
-import pytest
 from pages.inventory_page import InventoryPage
 from pages.cart_page import CartPage, CheckoutPage
 
