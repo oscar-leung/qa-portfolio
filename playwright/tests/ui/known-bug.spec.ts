@@ -17,20 +17,29 @@ import { InventoryPage } from '../../pages/InventoryPage';
  *
  * Runs in the "login" (unauthenticated) project since it needs to log in
  * as problem_user rather than reuse the standard_user session from
- * auth.setup.ts.
+ * auth.setup.ts. The passing counterpart for standard_user is in
+ * inventory.spec.ts ("every product shows its own image").
  */
-test('problem_user sees a duplicate product image defect', async ({ page }) => {
-  test.fail(true, 'Known Sauce Demo seeded bug: problem_user renders a duplicate image for every product');
+test.describe('Known defect: problem_user product images', () => {
+  // Preconditions live in beforeEach, outside the reach of the test.fail()
+  // call in the test body. If login breaks or the site is down, this fails
+  // for real instead of being counted as the "expected" failure.
+  test.beforeEach(async ({ page }) => {
+    const loginPage = new LoginPage(page);
+    await loginPage.goto();
+    await loginPage.login('problem_user', 'secret_sauce');
+    await expect(new InventoryPage(page).itemImages).toHaveCount(6);
+  });
 
-  const loginPage = new LoginPage(page);
-  await loginPage.goto();
-  await loginPage.login('problem_user', 'secret_sauce');
+  test('problem_user sees a duplicate product image defect', async ({ page }) => {
+    test.fail(true, 'Known Sauce Demo seeded bug: problem_user renders a duplicate image for every product');
 
-  const inventory = new InventoryPage(page);
-  const imageSrcs = await inventory.getItemImageSrcs();
-  const uniqueSrcs = new Set(imageSrcs);
+    const imageSrcs = await new InventoryPage(page).getItemImageSrcs();
 
-  // Asserts the CORRECT behavior (each product should have its own image).
-  // Combined with test.fail() above, this is expected to fail today.
-  expect(uniqueSrcs.size, 'expected each product to have a distinct image').toBeGreaterThan(1);
+    // Asserts the CORRECT behavior (each product should have its own image).
+    // Combined with test.fail() above, this is expected to fail today.
+    expect(new Set(imageSrcs).size, 'expected each product to have a distinct image').toBe(
+      imageSrcs.length
+    );
+  });
 });
