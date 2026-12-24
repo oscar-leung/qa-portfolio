@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { LoginPage } from '../../pages/LoginPage';
+import { InventoryPage } from '../../pages/InventoryPage';
 
 // These run in the "login" project (see playwright.config.ts), which has
 // no stored auth state — every test here starts from a clean, logged-out
@@ -18,7 +19,7 @@ test.describe('Login', () => {
     await loginPage.goto();
     await loginPage.login('locked_out_user', 'secret_sauce');
 
-    await expect(page).toHaveURL(/saucedemo\.com\/$/);
+    await expect(page).toHaveURL('/');
     await expect(loginPage.errorMessage).toHaveText(
       'Epic sadface: Sorry, this user has been locked out.'
     );
@@ -40,5 +41,21 @@ test.describe('Login', () => {
     await loginPage.loginButton.click();
 
     await expect(loginPage.errorMessage).toHaveText('Epic sadface: Username is required');
+  });
+
+  test('submitting without a password is rejected', async ({ page }) => {
+    const loginPage = new LoginPage(page);
+    await loginPage.goto();
+    await loginPage.login('standard_user', '');
+
+    await expect(loginPage.errorMessage).toHaveText('Epic sadface: Password is required');
+  });
+
+  test('opening the inventory page while logged out redirects to login', async ({ page }) => {
+    await new InventoryPage(page).goto();
+
+    await expect(new LoginPage(page).errorMessage).toHaveText(
+      "Epic sadface: You can only access '/inventory.html' when you are logged in."
+    );
   });
 });

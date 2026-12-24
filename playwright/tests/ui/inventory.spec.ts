@@ -5,7 +5,16 @@ import { InventoryPage } from '../../pages/InventoryPage';
 // saved by auth.setup.ts - no login step needed in the test body itself.
 test.describe('Inventory', () => {
   test.beforeEach(async ({ page }) => {
-    await new InventoryPage(page).goto();
+    const inventory = new InventoryPage(page);
+    await inventory.goto();
+    // An empty list is trivially "sorted", so make sure the grid is there.
+    await expect(inventory.items).toHaveCount(6);
+  });
+
+  // The passing counterpart to known-bug.spec.ts.
+  test('every product shows its own image', async ({ page }) => {
+    const imageSrcs = await new InventoryPage(page).getItemImageSrcs();
+    expect(new Set(imageSrcs).size).toBe(6);
   });
 
   test('sorting by price low-to-high orders items correctly', async ({ page }) => {
@@ -14,6 +23,15 @@ test.describe('Inventory', () => {
 
     const prices = await inventory.getItemPrices();
     const sorted = [...prices].sort((a, b) => a - b);
+    expect(prices).toEqual(sorted);
+  });
+
+  test('sorting by price high-to-low orders items correctly', async ({ page }) => {
+    const inventory = new InventoryPage(page);
+    await inventory.sortBy('hilo');
+
+    const prices = await inventory.getItemPrices();
+    const sorted = [...prices].sort((a, b) => b - a);
     expect(prices).toEqual(sorted);
   });
 

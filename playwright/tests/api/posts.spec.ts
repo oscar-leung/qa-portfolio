@@ -39,6 +39,15 @@ test.describe('Posts API', () => {
     expect(response.status()).toBe(404);
   });
 
+  test('GET posts filtered by user returns only that user', async ({ request }) => {
+    const response = await request.get('/posts', { params: { userId: 1 } });
+    expect(response.status()).toBe(200);
+
+    const body: { userId: number }[] = await response.json();
+    expect(body.length).toBeGreaterThan(0);
+    expect(body.every((post) => post.userId === 1)).toBe(true);
+  });
+
   test('POST creates a new post and echoes the payload back', async ({ request }) => {
     const payload = { title: 'QA portfolio test post', body: 'created via Playwright', userId: 1 };
     const response = await request.post('/posts', { data: payload });
@@ -46,17 +55,16 @@ test.describe('Posts API', () => {
 
     const body = await response.json();
     expect(body).toMatchObject(payload);
-    expect(body.id).toBeDefined();
+    expect(body.id).toEqual(expect.any(Number));
   });
 
   test('PUT updates an existing post', async ({ request }) => {
-    const response = await request.put('/posts/1', {
-      data: { id: 1, title: 'updated title', body: 'updated body', userId: 1 },
-    });
+    const payload = { id: 1, title: 'updated title', body: 'updated body', userId: 1 };
+    const response = await request.put('/posts/1', { data: payload });
     expect(response.status()).toBe(200);
 
     const body = await response.json();
-    expect(body.title).toBe('updated title');
+    expect(body).toMatchObject(payload);
   });
 
   test('DELETE removes a post', async ({ request }) => {
