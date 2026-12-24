@@ -13,8 +13,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: nightly-pages
@@ -52,6 +50,13 @@ jobs:
           name: selenium-report
           path: selenium/report.html
           retention-days: 30
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: selenium-failure-artifacts
+          path: selenium/failure-artifacts/
+          if-no-files-found: ignore
+          retention-days: 7
 
   playwright:
     name: Playwright + TypeScript
@@ -69,8 +74,10 @@ jobs:
           cache-dependency-path: playwright/package-lock.json
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - name: Typecheck
+        run: npm run typecheck
       - name: Run Playwright tests
-        run: npx playwright test --project=setup --project=login --project=authenticated --project=api
+        run: npm test
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -81,8 +88,14 @@ jobs:
   publish:
     name: Publish reports to Pages
     needs: [selenium, playwright]
-    if: always()
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
+    # Only this job deploys, so only this job gets write access. The test jobs
+    # install third-party packages and need nothing beyond a checkout.
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}

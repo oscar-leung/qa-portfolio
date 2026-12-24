@@ -2,14 +2,15 @@
   "name": "qa-portfolio",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
   "scripts": {
-    "test": "playwright test",
+    "test": "playwright test --project=setup --project=login --project=authenticated --project=api",
+    "test:firefox": "playwright test --project=firefox",
+    "typecheck": "tsc --noEmit",
     "test:report": "playwright show-report"
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "devDependencies": {
     "@playwright/test": "^1.62.1",
     "@types/node": "^26.2.0",
