@@ -22,8 +22,6 @@ Part of [oscar-leung/qa-portfolio](../README.md); the sibling Selenium + pytest 
 - **Auth reuse via `storageState`** (`tests/auth.setup.ts`) — logs in once, saves the session, and every test in the `authenticated` project starts already logged in. Login itself still gets fully tested — it just runs in its own project (`login`) that intentionally has no stored session.
 - **Separate `api` project** — pure HTTP checks via Playwright's `request` fixture, no browser involved, pointed at a different `baseURL` than the UI projects.
 
-Full reasoning behind these decisions — and the interview questions they map to — is in [`STUDY_GUIDE.md`](./STUDY_GUIDE.md).
-
 ## Running it locally
 
 ```bash
